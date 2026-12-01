@@ -1,0 +1,58 @@
+# ---- Secrets & configuration locale ----
+.env
+.env.*
+!.env.example
+**/appsettings.Local.json
+**/application-local.yml
+**/application-local.properties
+*.pem
+*.key
+*.pfx
+*.p12
+**/secrets/
+
+# ---- Données, médias & modèles ----
+*.db
+*.sqlite
+*.sqlite3
+**/alerts_cache/
+**/data/
+*.mp4
+*.avi
+*.mkv
+*.pt
+*.onnx
+logs/
+*.log
+
+# ---- .NET ----
+**/bin/
+**/obj/
+**/.vs/
+*.user
+*.suo
+
+# ---- Java / Maven ----
+**/target/
+.mvn/wrapper/maven-wrapper.jar
+.classpath
+.project
+.settings/
+
+# ---- Node / Angular ----
+**/node_modules/
+**/.angular/
+**/dist/
+
+# ---- Python ----
+__pycache__/
+*.pyc
+.venv/
+venv/
+
+# ---- IDE / OS ----
+.idea/
+.vscode/
+.DS_Store
+Thumbs.db
+.claude/

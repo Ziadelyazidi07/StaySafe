@@ -1,0 +1,87 @@
+<div class="page-wrapper grid-bg flex items-center justify-center px-4 py-12">
+  <div style="position:fixed;top:0;left:50%;transform:translateX(-50%);
+              width:500px;height:350px;border-radius:50%;
+              background:radial-gradient(ellipse,rgba(245,158,11,0.06) 0%,transparent 70%);
+              pointer-events:none;"></div>
+
+  <div class="w-full max-w-md animate-fade-up">
+
+    <!-- Brand icon -->
+    <div class="text-center mb-8">
+      <div class="w-14 h-14 rounded-2xl mx-auto flex items-center justify-center mb-4"
+           style="background:rgba(245,158,11,0.12);border:1px solid rgba(245,158,11,0.3);">
+        <i class="bi bi-shield-check-fill" style="color:var(--amber);font-size:1.5rem;"></i>
+      </div>
+      <h1 style="font-family:'Syne',sans-serif;font-weight:800;font-size:1.8rem;color:var(--text);">
+        Enter the Code
+      </h1>
+      <p style="color:var(--text-muted);font-size:0.88rem;margin-top:0.3rem;">
+        Code sent to: <span style="color:var(--amber);font-weight:600;">{{ target || 'your contact' }}</span>
+      </p>
+    </div>
+
+    <div class="glass p-8">
+
+      <div *ngIf="message" class="alert-success mb-5">
+        <i class="bi bi-check-circle-fill mr-2"></i>{{message}}
+      </div>
+      <div *ngIf="error" class="alert-error mb-5">
+        <i class="bi bi-exclamation-triangle-fill mr-2"></i>{{error}}
+      </div>
+
+      <form [formGroup]="form" (ngSubmit)="submit()" class="flex flex-col gap-5">
+
+        <div>
+          <label class="field-label">6-Digit Verification Code</label>
+          <!-- OTP-style inputs -->
+          <div class="flex gap-2 justify-center mt-1">
+            <input *ngFor="let i of [0,1,2,3,4,5]"
+                   type="text" maxlength="1"
+                   [id]="'otp-'+i"
+                   (input)="onOtpInput($event, i)"
+                   (keydown)="onOtpKey($event, i)"
+                   class="w-12 h-14 text-center text-xl font-bold rounded-xl transition-all duration-200"
+                   style="background:var(--surface-3);border:1px solid var(--border);color:var(--text);outline:none;"
+                   onfocus="this.style.borderColor='var(--amber)';this.style.boxShadow='0 0 0 3px rgba(245,158,11,0.12)'"
+                   onblur="this.style.borderColor='rgba(255,255,255,0.08)';this.style.boxShadow='none'">
+          </div>
+          <!-- Hidden real input for form validation -->
+          <input formControlName="code" type="hidden">
+          <p *ngIf="form.get('code')?.touched && form.get('code')?.invalid"
+             class="text-xs mt-2 text-center" style="color:#f87171;">
+            Please enter the complete 6-digit code.
+          </p>
+        </div>
+
+        <!-- Timer / resend -->
+        <div class="text-center">
+          <p *ngIf="timeLeft > 0" style="font-size:0.82rem;color:var(--text-muted);">
+            Resend code in <span style="color:var(--amber);font-weight:600;">{{timeLeft}}s</span>
+          </p>
+          <button *ngIf="timeLeft === 0" type="button" (click)="resend()"
+                  style="font-size:0.82rem;color:var(--amber);background:none;border:none;cursor:pointer;font-family:'Space Grotesk',sans-serif;">
+            <i class="bi bi-arrow-clockwise mr-1"></i> Resend Code
+          </button>
+        </div>
+
+        <button type="submit" [disabled]="isSubmitting" class="btn-amber w-full justify-center"
+                style="padding:0.85rem;font-size:0.97rem;">
+          <span *ngIf="!isSubmitting"><i class="bi bi-check-circle-fill mr-1"></i> Verify Code</span>
+          <span *ngIf="isSubmitting"><i class="bi bi-hourglass-split mr-1"></i> Verifying...</span>
+        </button>
+
+        <div class="divider">or</div>
+
+        <a routerLink="/forgot-password"
+           class="w-full py-3 rounded-xl font-semibold text-sm text-center transition-all duration-200 block no-underline"
+           style="background:var(--surface-3);border:1px solid var(--border);color:var(--text);"
+           onmouseover="this.style.borderColor='rgba(245,158,11,0.4)'"
+           onmouseout="this.style.borderColor='rgba(255,255,255,0.08)'">
+          <i class="bi bi-arrow-left mr-1"></i> Change Method
+        </a>
+
+      </form>
+    </div>
+  </div>
+</div>
+

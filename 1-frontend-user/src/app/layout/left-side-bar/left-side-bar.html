@@ -1,0 +1,140 @@
+<nav class="fixed top-0 left-0 w-full z-50 transition-all duration-300"
+     [style.background]="isScrolled ? 'rgba(15,17,23,0.96)' : 'transparent'"
+     [style.border-bottom]="isScrolled ? '1px solid rgba(255,255,255,0.06)' : 'none'"
+     [style.backdrop-filter]="isScrolled ? 'blur(20px)' : 'none'">
+
+  <div class="max-w-7xl mx-auto px-6 h-[76px] flex items-center justify-between">
+
+    <!-- Logo -->
+    <a routerLink="/" class="flex items-center gap-3 no-underline">
+      <div class="w-9 h-9 rounded-xl flex items-center justify-center animate-glow"
+           style="background:rgba(245,158,11,0.15);border:1px solid rgba(245,158,11,0.3);">
+        <i class="bi bi-shield-lock-fill" style="color:var(--amber);font-size:1.1rem;"></i>
+      </div>
+      <div>
+        <div style="font-family:'Syne',sans-serif;font-weight:800;font-size:1.1rem;color:var(--text);">
+          Stay<span style="color:var(--amber);">Safe</span>
+        </div>
+        <div style="font-size:0.6rem;letter-spacing:0.12em;color:var(--text-muted);text-transform:uppercase;">
+          Smart Security
+        </div>
+      </div>
+    </a>
+
+    <!-- Nav links desktop -->
+    <div class="hidden md:flex items-center gap-8">
+      <a routerLink="/"          routerLinkActive="active-link" [routerLinkActiveOptions]="{exact:true}" class="nav-link">Home</a>
+      <a routerLink="/features"  routerLinkActive="active-link" class="nav-link">Features</a>
+      <a routerLink="/pricing"   routerLinkActive="active-link" class="nav-link">Pricing</a>
+      <a routerLink="/aboutus"   routerLinkActive="active-link" class="nav-link">About</a>
+      <a routerLink="/contactus" routerLinkActive="active-link" class="nav-link">Contact</a>
+    </div>
+
+    <!-- Right side -->
+    <div class="flex items-center gap-3">
+
+      <!-- Theme toggle button -->
+      <div class="relative">
+        <button (click)="themeMenuOpen = !themeMenuOpen"
+                class="w-9 h-9 rounded-xl flex items-center justify-center transition-all duration-200"
+                style="background:rgba(255,255,255,0.05);border:1px solid var(--border);"
+                title="Change theme">
+          <i class="bi bi-palette" style="color:var(--amber);font-size:1rem;"></i>
+        </button>
+        <div *ngIf="themeMenuOpen"
+             class="absolute right-0 top-12 rounded-xl overflow-hidden z-50"
+             style="background:var(--surface-2);border:1px solid var(--border);min-width:160px;box-shadow:0 8px 32px rgba(0,0,0,0.4);">
+          <button *ngFor="let t of themes" (click)="setTheme(t.value); themeMenuOpen=false"
+                  class="w-full px-4 py-2 text-left text-sm flex items-center gap-2 transition-colors"
+                  [style.color]="currentTheme === t.value ? 'var(--amber)' : 'var(--text-muted)'"
+                  style="background:transparent;border:none;cursor:pointer;font-family:'Space Grotesk',sans-serif;"
+                  onmouseover="this.style.background='rgba(255,255,255,0.05)'"
+                  onmouseout="this.style.background='transparent'">
+            <span [style.background]="t.color" style="width:12px;height:12px;border-radius:50%;display:inline-block;"></span>
+            {{ t.label }}
+          </button>
+        </div>
+      </div>
+
+      <!-- NON connecté -->
+      <ng-container *ngIf="!isLoggedIn">
+        <button (click)="goToAuth()" class="btn-ghost hidden md:inline-flex items-center gap-2">
+          <i class="bi bi-box-arrow-in-right"></i> Sign In
+        </button>
+      </ng-container>
+
+      <!-- CONNECTÉ -->
+      <ng-container *ngIf="isLoggedIn">
+        <span class="hidden md:block text-sm font-medium" style="color:var(--text-muted);">
+          {{ currentUser?.fullName || 'Account' }}
+        </span>
+
+        <button (click)="logout()"
+                class="btn-ghost hidden md:inline-flex items-center gap-2"
+                style="border-color:rgba(239,68,68,0.3);color:#f87171;"
+                onmouseover="this.style.background='rgba(239,68,68,0.08)'"
+                onmouseout="this.style.background='transparent'">
+          <i class="bi bi-box-arrow-right"></i> Sign Out
+        </button>
+
+        <a routerLink="/profile" class="block relative">
+          <div class="w-9 h-9 rounded-full flex items-center justify-center text-sm font-bold"
+               style="background:var(--amber);color:#000;border:2px solid var(--amber);
+                      box-shadow:0 0 12px rgba(245,158,11,0.3);">
+            {{ userInitials }}
+          </div>
+          <span class="absolute bottom-0 right-0 w-2.5 h-2.5 rounded-full border-2"
+                style="background:#22c55e;border-color:var(--surface);"></span>
+        </a>
+      </ng-container>
+
+      <!-- Hamburger mobile -->
+      <button (click)="mobileOpen = !mobileOpen"
+              class="md:hidden flex items-center justify-center w-9 h-9 rounded-lg"
+              style="background:var(--surface-3);border:1px solid var(--border);">
+        <i class="bi" [class.bi-list]="!mobileOpen" [class.bi-x-lg]="mobileOpen"
+           style="color:var(--text);font-size:1.1rem;"></i>
+      </button>
+    </div>
+  </div>
+
+  <!-- Menu mobile -->
+  <div *ngIf="mobileOpen"
+       class="md:hidden px-6 pb-5 animate-fade-in"
+       style="background:rgba(15,17,23,0.98);border-top:1px solid var(--border);">
+    <div class="flex flex-col gap-1 pt-3">
+      <a routerLink="/"          (click)="mobileOpen=false" class="nav-link py-3 border-b" style="border-color:var(--border)">Home</a>
+      <a routerLink="/features"  (click)="mobileOpen=false" class="nav-link py-3 border-b" style="border-color:var(--border)">Features</a>
+      <a routerLink="/pricing"   (click)="mobileOpen=false" class="nav-link py-3 border-b" style="border-color:var(--border)">Pricing</a>
+      <a routerLink="/aboutus"   (click)="mobileOpen=false" class="nav-link py-3 border-b" style="border-color:var(--border)">About</a>
+      <a routerLink="/contactus" (click)="mobileOpen=false" class="nav-link py-3 border-b" style="border-color:var(--border)">Contact</a>
+
+      <ng-container *ngIf="!isLoggedIn">
+        <button (click)="goToAuth(); mobileOpen=false" class="btn-amber w-full mt-3">
+          <i class="bi bi-box-arrow-in-right"></i> Sign In
+        </button>
+      </ng-container>
+
+      <ng-container *ngIf="isLoggedIn">
+        <a routerLink="/profile" (click)="mobileOpen=false"
+           class="nav-link py-3 flex items-center gap-2" style="color:var(--amber);">
+          <i class="bi bi-person-fill"></i> {{ currentUser?.fullName || 'My Profile' }}
+        </a>
+        <a routerLink="/payment-history" (click)="mobileOpen=false"
+           class="nav-link py-3 flex items-center gap-2" style="border-top:1px solid var(--border);">
+          <i class="bi bi-receipt"></i> Payment History
+        </a>
+        <a routerLink="/settings" (click)="mobileOpen=false"
+           class="nav-link py-3 flex items-center gap-2">
+          <i class="bi bi-gear-fill"></i> Settings
+        </a>
+        <button (click)="logout()"
+                class="w-full mt-2 py-3 rounded-xl text-sm font-semibold flex items-center justify-center gap-2"
+                style="background:rgba(239,68,68,0.08);border:1px solid rgba(239,68,68,0.25);
+                       color:#f87171;font-family:'Space Grotesk',sans-serif;cursor:pointer;">
+          <i class="bi bi-box-arrow-right"></i> Sign Out
+        </button>
+      </ng-container>
+    </div>
+  </div>
+</nav>

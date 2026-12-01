@@ -1,0 +1,282 @@
+<div class="page-wrapper grid-bg">
+  <div class="max-w-5xl mx-auto px-6 py-12">
+
+    <!-- Loading skeleton -->
+    <div *ngIf="isLoading" class="text-center py-20">
+      <div style="width:2.5rem;height:2.5rem;border:3px solid var(--amber);border-right-color:transparent;border-radius:50%;animation:spin 0.8s linear infinite;display:inline-block;"></div>
+    </div>
+
+    <div *ngIf="!isLoading" class="grid grid-cols-1 lg:grid-cols-4 gap-8">
+
+      <!-- SIDEBAR -->
+      <div class="lg:col-span-1">
+        <div class="glass p-6 text-center mb-4">
+          <!-- Avatar -->
+          <div class="w-20 h-20 rounded-full flex items-center justify-center mx-auto mb-4"
+               style="background:linear-gradient(135deg,var(--amber),#f97316);font-family:'Syne',sans-serif;font-weight:800;font-size:1.8rem;color:#000;">
+            {{ avatarInitials }}
+          </div>
+          <h2 style="font-weight:700;color:var(--text);font-size:1.1rem;">{{ Name || 'User' }}</h2>
+          <p style="color:var(--text-muted);font-size:0.85rem;margin-top:2px;">{{ Email }}</p>
+          <div *ngIf="Subscription !== 'No active plan'"
+               class="inline-block mt-3 px-3 py-1 rounded-full text-xs font-bold"
+               [style]="'background:'+getStatusColor(SubscriptionStatus)+'20;color:'+getStatusColor(SubscriptionStatus)">
+            {{ Subscription }} — {{ SubscriptionStatus }}
+          </div>
+          <div *ngIf="Subscription === 'No active plan'"
+               class="inline-block mt-3 px-3 py-1 rounded-full text-xs font-bold"
+               style="background:rgba(156,163,175,0.2);color:#9ca3af;">
+            No active plan
+          </div>
+          <p *ngIf="MemberSince" class="mt-2 text-xs" style="color:var(--text-muted);">Member since {{ MemberSince }}</p>
+        </div>
+
+        <!-- Nav tabs -->
+        <div class="glass p-3 flex flex-col gap-1">
+          <button *ngFor="let tab of tabs" (click)="setTab(tab.key)"
+                  class="flex items-center gap-3 px-4 py-3 rounded-xl text-left transition-all duration-200"
+                  [style]="activeTab === tab.key
+                    ? 'background:rgba(245,158,11,0.12);color:var(--amber);border:1px solid rgba(245,158,11,0.2);'
+                    : 'color:var(--text-muted);border:1px solid transparent;'">
+            <i [class]="'bi '+tab.icon" style="font-size:1rem;"></i>
+            <span style="font-size:0.9rem;font-weight:500;">{{ tab.label }}</span>
+          </button>
+        </div>
+
+        <!-- Quick links -->
+        <div class="glass p-4 mt-4 flex flex-col gap-2">
+          <button (click)="goToPaymentHistory()"
+                  class="flex items-center gap-3 px-3 py-2 rounded-lg text-left transition-all duration-200"
+                  style="color:var(--text-muted);background:transparent;border:none;cursor:pointer;width:100%;"
+                  onmouseover="this.style.color='var(--amber)'"
+                  onmouseout="this.style.color='var(--text-muted)'">
+            <i class="bi bi-receipt"></i>
+            <span style="font-size:0.85rem;">Payment History</span>
+          </button>
+          <button (click)="goToSettings()"
+                  class="flex items-center gap-3 px-3 py-2 rounded-lg text-left transition-all duration-200"
+                  style="color:var(--text-muted);background:transparent;border:none;cursor:pointer;width:100%;"
+                  onmouseover="this.style.color='var(--amber)'"
+                  onmouseout="this.style.color='var(--text-muted)'">
+            <i class="bi bi-gear-fill"></i>
+            <span style="font-size:0.85rem;">Settings</span>
+          </button>
+          <button (click)="logout()"
+                  class="flex items-center gap-3 px-3 py-2 rounded-lg text-left transition-all duration-200"
+                  style="color:#f87171;background:transparent;border:none;cursor:pointer;width:100%;"
+                  onmouseover="this.style.background='rgba(248,113,113,0.08)'"
+                  onmouseout="this.style.background='transparent'">
+            <i class="bi bi-box-arrow-right"></i>
+            <span style="font-size:0.85rem;">Sign Out</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- CONTENT -->
+      <div class="lg:col-span-3">
+
+        <!-- Alerts -->
+        <div *ngIf="successMessage" class="alert-success mb-5">
+          <i class="bi bi-check-circle-fill mr-2"></i>{{ successMessage }}
+        </div>
+        <div *ngIf="errorMessage" class="alert-error mb-5">
+          <i class="bi bi-exclamation-triangle-fill mr-2"></i>{{ errorMessage }}
+        </div>
+
+        <!-- ── ACCOUNT TAB ── -->
+        <div *ngIf="activeTab === 'account'" class="glass p-8 animate-fade-up">
+          <div class="flex items-center justify-between mb-6">
+            <h2 style="font-family:'Syne',sans-serif;font-weight:800;font-size:1.3rem;color:var(--text);">Account Details</h2>
+            <button (click)="toggleEdit()" class="btn-secondary flex items-center gap-2">
+              <i [class]="'bi '+(isEditing ? 'bi-x-lg' : 'bi-pencil-fill')"></i>
+              {{ isEditing ? 'Cancel' : 'Edit' }}
+            </button>
+          </div>
+
+          <!-- View mode -->
+          <div *ngIf="!isEditing" class="flex flex-col gap-5">
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-5">
+              <div>
+                <p class="field-label">Full Name</p>
+                <p style="color:var(--text);font-weight:500;">{{ Name || '—' }}</p>
+              </div>
+              <div>
+                <p class="field-label">Email</p>
+                <p style="color:var(--text);font-weight:500;">{{ Email || '—' }}</p>
+              </div>
+              <div>
+                <p class="field-label">Phone</p>
+                <p style="color:var(--text);font-weight:500;">{{ Phone || 'Not set' }}</p>
+              </div>
+              <div>
+                <p class="field-label">Member Since</p>
+                <p style="color:var(--text);font-weight:500;">{{ MemberSince || '—' }}</p>
+              </div>
+            </div>
+          </div>
+
+          <!-- Edit mode -->
+          <div *ngIf="isEditing" class="flex flex-col gap-5">
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+              <div>
+                <label class="field-label">Full Name</label>
+                <input [(ngModel)]="Name" type="text" class="input-field" placeholder="Your full name">
+              </div>
+              <div>
+                <label class="field-label">Email</label>
+                <input [(ngModel)]="Email" type="email" class="input-field" disabled
+                       style="opacity:0.5;cursor:not-allowed;" title="Email cannot be changed">
+              </div>
+              <div>
+                <label class="field-label">Phone</label>
+                <input [(ngModel)]="Phone" type="tel" class="input-field" placeholder="+1 555 0000">
+              </div>
+            </div>
+            <button (click)="save()" class="btn-primary flex items-center justify-center gap-2 mt-2"
+                    [disabled]="isSaving" style="max-width:200px;">
+              <span *ngIf="isSaving" class="inline-block w-4 h-4 rounded-full"
+                    style="border:2px solid rgba(255,255,255,0.3);border-top-color:white;animation:spin 0.8s linear infinite;"></span>
+              <i *ngIf="!isSaving" class="bi bi-check-lg"></i>
+              {{ isSaving ? 'Saving...' : 'Save Changes' }}
+            </button>
+          </div>
+        </div>
+
+        <!-- ── SUBSCRIPTION TAB ── -->
+        <div *ngIf="activeTab === 'subscription'" class="glass p-8 animate-fade-up">
+          <h2 style="font-family:'Syne',sans-serif;font-weight:800;font-size:1.3rem;color:var(--text);margin-bottom:1.5rem;">
+            Subscription
+          </h2>
+
+          <div *ngIf="Subscription !== 'No active plan'" class="flex flex-col gap-5">
+            <div class="rounded-xl p-5" style="background:rgba(245,158,11,0.06);border:1px solid rgba(245,158,11,0.2);">
+              <div class="flex items-center justify-between mb-4">
+                <div>
+                  <p style="font-size:1.2rem;font-weight:800;color:var(--text);">{{ Subscription }}</p>
+                  <p style="color:var(--text-muted);font-size:0.85rem;">${{ PlanPrice }}/month</p>
+                </div>
+                <span class="px-3 py-1 rounded-full text-xs font-bold"
+                      [style]="'background:'+getStatusColor(SubscriptionStatus)+'20;color:'+getStatusColor(SubscriptionStatus)">
+                  {{ SubscriptionStatus }}
+                </span>
+              </div>
+              <div class="grid grid-cols-2 gap-4">
+                <div>
+                  <p class="field-label">Start Date</p>
+                  <p style="color:var(--text);">{{ StartDate || '—' }}</p>
+                </div>
+                <div>
+                  <p class="field-label">Renewal Date</p>
+                  <p style="color:var(--text);">{{ EndDate || '—' }}</p>
+                </div>
+              </div>
+            </div>
+
+            <div class="flex gap-3 flex-wrap">
+              <button (click)="goToPricing()" class="btn-primary flex items-center gap-2">
+                <i class="bi bi-arrow-up-circle"></i> Upgrade Plan
+              </button>
+              <button (click)="goToPaymentHistory()" class="btn-secondary flex items-center gap-2">
+                <i class="bi bi-receipt"></i> Billing History
+              </button>
+              <button (click)="showCancelConfirm = true"
+                      class="px-4 py-2 rounded-lg text-sm font-bold transition-all duration-200"
+                      style="background:rgba(248,113,113,0.12);border:1px solid rgba(248,113,113,0.3);color:#f87171;cursor:pointer;">
+                <i class="bi bi-x-circle mr-1"></i> Cancel Subscription
+              </button>
+            </div>
+          </div>
+
+          <div *ngIf="Subscription === 'No active plan'" class="text-center py-10">
+            <i class="bi bi-credit-card" style="font-size:3rem;color:var(--text-muted);"></i>
+            <p class="mt-4 mb-6" style="color:var(--text-muted);">You don't have an active subscription.</p>
+            <button (click)="goToPricing()" class="btn-primary flex items-center gap-2 mx-auto">
+              <i class="bi bi-stars"></i> View Plans
+            </button>
+          </div>
+        </div>
+
+        <!-- ── SECURITY TAB ── -->
+        <div *ngIf="activeTab === 'security'" class="glass p-8 animate-fade-up">
+          <h2 style="font-family:'Syne',sans-serif;font-weight:800;font-size:1.3rem;color:var(--text);margin-bottom:1.5rem;">
+            Security
+          </h2>
+
+          <div class="flex flex-col gap-4">
+            <div class="flex items-center justify-between p-4 rounded-xl"
+                 style="background:rgba(255,255,255,0.03);border:1px solid rgba(255,255,255,0.06);">
+              <div class="flex items-center gap-3">
+                <i class="bi bi-key-fill" style="color:var(--amber);font-size:1.2rem;"></i>
+                <div>
+                  <p style="color:var(--text);font-weight:500;">Password</p>
+                  <p style="color:var(--text-muted);font-size:0.8rem;">Last changed: unknown</p>
+                </div>
+              </div>
+              <button (click)="goToSettings()" class="btn-secondary text-sm">Change</button>
+            </div>
+
+            <div *ngFor="let item of [
+              { icon: 'bi-shield-check', title: 'Two-Factor Authentication', desc: 'Extra layer of security', enabled: false },
+              { icon: 'bi-bell-fill', title: 'Login Alerts', desc: 'Alert on new device login', enabled: true },
+              { icon: 'bi-eye-slash-fill', title: 'Session Timeout', desc: 'Auto-logout after 30 min', enabled: true }
+            ]" class="flex items-center justify-between p-4 rounded-xl"
+               style="background:rgba(255,255,255,0.03);border:1px solid rgba(255,255,255,0.06);">
+              <div class="flex items-center gap-3">
+                <i [class]="'bi '+item.icon" style="color:var(--amber);font-size:1.1rem;"></i>
+                <div>
+                  <p style="color:var(--text);font-weight:500;">{{ item.title }}</p>
+                  <p style="color:var(--text-muted);font-size:0.8rem;">{{ item.desc }}</p>
+                </div>
+              </div>
+              <div style="position:relative;width:44px;height:24px;">
+                <div [style]="'width:44px;height:24px;border-radius:12px;background:'+(item.enabled?'var(--amber)':'rgba(255,255,255,0.15)')+';'"></div>
+                <div [style]="'position:absolute;top:3px;width:18px;height:18px;border-radius:9px;background:white;left:'+(item.enabled?'23px':'3px')+';'"></div>
+              </div>
+            </div>
+
+            <div class="p-4 rounded-xl" style="background:rgba(255,255,255,0.03);border:1px solid rgba(255,255,255,0.06);">
+              <p style="color:var(--text);font-weight:500;margin-bottom:0.5rem;">Active Sessions</p>
+              <p style="color:var(--text-muted);font-size:0.85rem;">Current device — Last active now</p>
+              <button (click)="logout()" class="mt-3 text-sm"
+                      style="color:#f87171;background:none;border:none;cursor:pointer;padding:0;">
+                Sign out all devices
+              </button>
+            </div>
+          </div>
+        </div>
+
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ── MODAL CONFIRMATION ANNULATION ── -->
+<div *ngIf="showCancelConfirm"
+     class="fixed inset-0 flex items-center justify-center z-50"
+     style="background:rgba(0,0,0,0.7);">
+  <div class="glass p-8 max-w-sm w-full mx-4">
+    <div class="w-14 h-14 rounded-full flex items-center justify-center mx-auto mb-4"
+         style="background:rgba(248,113,113,0.12);border:2px solid #f87171;">
+      <i class="bi bi-x-circle-fill" style="color:#f87171;font-size:1.8rem;"></i>
+    </div>
+    <h3 style="font-family:'Syne',sans-serif;font-weight:800;color:#f87171;font-size:1.3rem;margin-bottom:0.75rem;text-align:center;">
+      Cancel Subscription?
+    </h3>
+    <p style="color:var(--text-muted);margin-bottom:1.5rem;text-align:center;font-size:0.9rem;">
+      Your <strong style="color:var(--text);">{{ Subscription }}</strong> plan will be cancelled
+      immediately and you will lose access to all premium features.
+    </p>
+    <div class="flex gap-3">
+      <button (click)="showCancelConfirm = false"
+              class="btn-secondary flex-1"
+              style="text-align:center;justify-content:center;">
+        Keep Plan
+      </button>
+      <button (click)="cancelSubscription()"
+              class="flex-1 flex items-center justify-center gap-2 px-4 py-2 rounded-lg font-bold"
+              style="background:#f87171;color:white;border:none;cursor:pointer;">
+        Yes, Cancel
+      </button>
+    </div>
+  </div>
+</div>

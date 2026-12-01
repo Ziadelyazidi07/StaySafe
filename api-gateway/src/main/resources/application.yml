@@ -1,0 +1,105 @@
+server:
+  port: 8080
+
+spring:
+  application:
+    name: api-gateway
+
+  cloud:
+    gateway:
+      # Global CORS
+      globalcors:
+        corsConfigurations:
+          '[/**]':
+            allowedOrigins:
+              - "http://localhost:4200"
+              - "http://localhost:4300"
+            allowedMethods:
+              - GET
+              - POST
+              - PUT
+              - DELETE
+              - OPTIONS
+            allowedHeaders:
+              - "*"
+            allowCredentials: true
+        add-to-simple-url-handler-mapping: true
+
+      # Routes
+      routes:
+
+        # ── Auth Service (ASP.NET :5000) ───────────────────────
+        - id: auth-login
+          uri: http://auth-service:5000
+          predicates:
+            - Path=/api/auth/**
+        
+        - id: employee-auth
+          uri: http://employee-auth-service:5001
+          predicates:
+            - Path=/api/employee/**
+
+        - id: profile-service
+          uri: http://auth-service:5000
+          predicates:
+            - Path=/api/profile/**
+
+        - id: plans-service
+          uri: http://auth-service:5000
+          predicates:
+            - Path=/api/plans/**
+
+        - id: subscriptions-service
+          uri: http://auth-service:5000
+          predicates:
+            - Path=/api/subscriptions/**
+
+        - id: payments-service
+          uri: http://auth-service:5000
+          predicates:
+            - Path=/api/payments/**
+
+        # ── Admin Service (Spring Boot :8081) ──────────────────
+        - id: admin-auth
+          uri: http://admin-service:8081
+          predicates:
+            - Path=/api/admin/auth/**
+
+        - id: admin-dashboard
+          uri: http://admin-service:8081
+          predicates:
+            - Path=/api/admin/dashboard/**
+
+        - id: admin-users
+          uri: http://admin-service:8081
+          predicates:
+            - Path=/api/admin/users/**
+
+        - id: admin-subscriptions
+          uri: http://admin-service:8081
+          predicates:
+            - Path=/api/admin/subscriptions/**
+
+        - id: admin-payments
+          uri: http://admin-service:8081
+          predicates:
+            - Path=/api/admin/payments/**
+
+        - id: admin-audit
+          uri: http://admin-service:8081
+          predicates:
+            - Path=/api/admin/audit/**
+
+# Actuator for health checks
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info
+  endpoint:
+    health:
+      show-details: always
+
+logging:
+  level:
+    org.springframework.cloud.gateway: INFO

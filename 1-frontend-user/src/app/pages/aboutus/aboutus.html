@@ -1,0 +1,167 @@
+<div class="page-wrapper grid-bg">
+
+  <!-- ── HERO ── -->
+  <section class="py-20 px-6 text-center relative overflow-hidden">
+    <div style="position:absolute;top:-80px;left:50%;transform:translateX(-50%);
+                width:500px;height:350px;border-radius:50%;
+                background:radial-gradient(ellipse,rgba(245,158,11,0.07) 0%,transparent 70%);
+                pointer-events:none;"></div>
+    <span class="section-eyebrow animate-fade-up">About Us</span>
+    <h1 class="section-title animate-fade-up delay-1 mt-3"
+        style="font-size:clamp(2rem,4vw,3rem);color:var(--text);">
+      The Team Behind <span style="color:var(--amber);">StaySafe</span>
+    </h1>
+    <p class="animate-fade-up delay-2 mt-4"
+       style="color:var(--text-muted);font-size:1rem;max-width:520px;margin:1rem auto 0;line-height:1.8;">
+      We're building the future of intelligent surveillance — proactive, precise, and private.
+    </p>
+  </section>
+
+  <!-- ── WHO WE ARE ── -->
+  <section class="px-6 pb-20">
+    <div class="max-w-6xl mx-auto grid grid-cols-1 lg:grid-cols-2 gap-14 items-center">
+      <div class="animate-fade-up">
+        <span class="section-eyebrow mb-3 block">Who We Are</span>
+        <h2 class="section-title mb-5" style="font-size:2rem;color:var(--text);">
+          Transforming Surveillance Into Intelligence
+        </h2>
+        <p style="color:var(--text-muted);line-height:1.85;font-size:0.97rem;margin-bottom:1rem;">
+          SecureVision AI is designed to transform traditional surveillance into a smart, proactive system
+          capable of detecting unusual behavior, identifying potential threats, and sending instant alerts
+          whenever unfamiliar activity occurs.
+        </p>
+        <p style="color:var(--text-muted);line-height:1.85;font-size:0.97rem;">
+          By integrating powerful AI models with an intuitive dashboard and seamless video streaming,
+          SecureVision AI ensures users stay informed, in control, and one step ahead of risks at all times.
+        </p>
+      </div>
+      <div class="animate-fade-up delay-2">
+        <div class="relative">
+          <div style="position:absolute;inset:-16px;border-radius:20px;
+                      background:linear-gradient(135deg,rgba(245,158,11,0.08),transparent);
+                      border:1px solid rgba(245,158,11,0.1);"></div>
+          <img src="/assets/images/footage.jpg" alt="Surveillance footage"
+               class="w-full rounded-2xl relative z-10"
+               style="object-fit:cover;max-height:340px;filter:brightness(0.9) contrast(1.05);">
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ── MISSION ── -->
+  <section class="py-20 px-6" style="background:var(--surface-2);">
+    <div class="max-w-6xl mx-auto grid grid-cols-1 lg:grid-cols-2 gap-14 items-center">
+      <div class="animate-fade-up order-2 lg:order-1">
+        <div class="relative">
+          <div style="position:absolute;inset:-16px;border-radius:20px;
+                      background:linear-gradient(225deg,rgba(245,158,11,0.08),transparent);
+                      border:1px solid rgba(245,158,11,0.1);"></div>
+          <img src="/assets/images/mission.jpg" alt="Our mission"
+               class="w-full rounded-2xl relative z-10"
+               style="object-fit:cover;max-height:340px;filter:brightness(0.9) contrast(1.05);">
+        </div>
+      </div>
+      <div class="animate-fade-up delay-2 order-1 lg:order-2">
+        <span class="section-eyebrow mb-3 block">Our Mission</span>
+        <h2 class="section-title mb-5" style="font-size:2rem;color:var(--text);">
+          Proactive Security, Not Reactive
+        </h2>
+        <p style="color:var(--text-muted);line-height:1.85;font-size:0.97rem;">
+          Our mission is to empower organizations and individuals with smarter, faster, and more reliable
+          surveillance. We focus on proactive security — detecting unusual activity <em style="color:var(--amber);">before</em> it
+          becomes a threat, so you can act immediately and stay in control.
+        </p>
+        <!-- Mission stats -->
+        <div class="grid grid-cols-3 gap-4 mt-8">
+          <div *ngFor="let s of missionStats" class="text-center p-4 rounded-xl"
+               style="background:var(--surface-3);border:1px solid var(--border);">
+            <div style="font-family:'Syne',sans-serif;font-weight:800;font-size:1.5rem;color:var(--amber);">{{s.val}}</div>
+            <div style="font-size:0.72rem;color:var(--text-muted);margin-top:0.15rem;">{{s.label}}</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ── WHAT WE OFFER ── -->
+  <section class="py-20 px-6">
+    <div class="max-w-5xl mx-auto">
+      <div class="text-center mb-14">
+        <span class="section-eyebrow">What We Offer</span>
+        <h2 class="section-title mt-3" style="font-size:2rem;color:var(--text);">
+          Everything You Need to Stay Secure
+        </h2>
+      </div>
+      <div class="flex flex-col gap-3">
+        <div *ngFor="let o of offerings; let i = index"
+             class="flex overflow-hidden rounded-2xl animate-fade-up"
+             style="border:1px solid var(--border);background:var(--surface-2);"
+             [style.animation-delay]="(i*0.07)+'s'">
+          <div class="flex-shrink-0 flex items-center justify-center px-6 py-5 w-52"
+               style="background:var(--surface-3);border-right:1px solid var(--border);">
+            <div class="text-center">
+              <i [class]="'bi '+o.icon" style="color:var(--amber);font-size:1.3rem;display:block;margin-bottom:0.3rem;"></i>
+              <span style="font-weight:700;font-size:0.88rem;color:var(--text);">{{o.title}}</span>
+            </div>
+          </div>
+          <div class="px-6 py-5 flex items-center">
+            <p style="color:var(--text-muted);font-size:0.9rem;line-height:1.7;">{{o.desc}}</p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ── WHY CHOOSE US ── -->
+  <section class="py-20 px-6" style="background:var(--surface-2);">
+    <div class="max-w-5xl mx-auto">
+      <div class="text-center mb-14">
+        <span class="section-eyebrow">Why Choose Us</span>
+        <h2 class="section-title mt-3" style="font-size:2rem;color:var(--text);">Why StaySafe?</h2>
+      </div>
+      <div class="grid grid-cols-1 md:grid-cols-3 gap-5">
+        <div *ngFor="let w of whyChooseUs; let i = index"
+             class="feature-card text-center animate-fade-up"
+             [style.animation-delay]="(i*0.1)+'s'">
+          <div class="w-12 h-12 rounded-xl mx-auto flex items-center justify-center mb-4"
+               style="background:rgba(245,158,11,0.1);border:1px solid rgba(245,158,11,0.2);">
+            <i [class]="'bi '+w.icon" style="color:var(--amber);font-size:1.2rem;"></i>
+          </div>
+          <h3 style="font-weight:700;font-size:1rem;color:var(--text);margin-bottom:0.5rem;">{{w.title}}</h3>
+          <p style="color:var(--text-muted);font-size:0.875rem;line-height:1.7;">{{w.desc}}</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ── VISION ── -->
+  <section class="py-20 px-6">
+    <div class="max-w-6xl mx-auto grid grid-cols-1 lg:grid-cols-2 gap-14 items-center">
+      <div class="animate-fade-up">
+        <span class="section-eyebrow mb-3 block">Our Vision</span>
+        <h2 class="section-title mb-5" style="font-size:2rem;color:var(--text);">
+          A World Where Security is Intelligent
+        </h2>
+        <p style="color:var(--text-muted);line-height:1.85;font-size:0.97rem;margin-bottom:1.5rem;">
+          We envision a world where security systems are not just reactive, but truly intelligent and proactive —
+          giving people peace of mind and protecting what matters most.
+        </p>
+        <button routerLink="/pricing" class="btn-amber">
+          <i class="bi bi-rocket-takeoff-fill"></i> Join Us Today
+        </button>
+      </div>
+      <div class="animate-fade-up delay-2">
+        <div class="relative">
+          <div style="position:absolute;inset:-16px;border-radius:20px;
+                      background:linear-gradient(135deg,rgba(245,158,11,0.08),transparent);
+                      border:1px solid rgba(245,158,11,0.1);"></div>
+          <img src="/assets/images/vision.jpg" alt="Our vision"
+               class="w-full rounded-2xl relative z-10"
+               style="object-fit:cover;max-height:340px;filter:brightness(0.9) contrast(1.05);">
+        </div>
+      </div>
+    </div>
+  </section>
+
+</div>
+

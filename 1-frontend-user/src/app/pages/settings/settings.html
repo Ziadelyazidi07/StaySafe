@@ -1,0 +1,185 @@
+<div class="page-wrapper grid-bg">
+  <div class="max-w-2xl mx-auto px-6 py-12">
+
+    <div class="flex items-center justify-between mb-8">
+      <div>
+        <h1 style="font-family:'Syne',sans-serif;font-weight:800;font-size:2rem;color:var(--text);">Settings</h1>
+        <p style="color:var(--text-muted);">Manage your account settings</p>
+      </div>
+      <a routerLink="/profile" class="btn-secondary flex items-center gap-2">
+        <i class="bi bi-arrow-left"></i> Profile
+      </a>
+    </div>
+
+    <!-- Alerts -->
+    <div *ngIf="successMessage" class="alert-success mb-5">
+      <i class="bi bi-check-circle-fill mr-2"></i>{{ successMessage }}
+    </div>
+    <div *ngIf="errorMessage" class="alert-error mb-5">
+      <i class="bi bi-exclamation-triangle-fill mr-2"></i>{{ errorMessage }}
+    </div>
+
+    <!-- Appearance / Theme Picker -->
+    <div class="glass p-6 mb-6">
+      <div class="flex items-center gap-3 mb-5">
+        <div class="w-10 h-10 rounded-xl flex items-center justify-center"
+             style="background:rgba(245,158,11,0.12);border:1px solid rgba(245,158,11,0.2);">
+          <i class="bi bi-palette-fill" style="color:var(--amber);"></i>
+        </div>
+        <div>
+          <h2 style="font-weight:700;color:var(--text);">Appearance</h2>
+          <p style="font-size:0.8rem;color:var(--text-muted);">Choose your interface theme</p>
+        </div>
+      </div>
+
+      <div class="theme-grid">
+        <button *ngFor="let theme of themeService.themes"
+                class="theme-btn"
+                [class.active]="isActiveTheme(theme.id)"
+                (click)="setTheme(theme.id)">
+          <span class="theme-dot" [style.background]="theme.preview"></span>
+          <span>{{ theme.label }}</span>
+          <span style="font-size:0.7rem;opacity:0.6;">{{ theme.description }}</span>
+          <i *ngIf="isActiveTheme(theme.id)" class="bi bi-check-circle-fill" style="margin-left:auto;font-size:0.75rem;"></i>
+        </button>
+      </div>
+    </div>
+
+    <!-- Change Password -->
+    <div class="glass p-6 mb-6">
+      <div class="flex items-center gap-3 mb-5">
+        <div class="w-10 h-10 rounded-xl flex items-center justify-center"
+             style="background:rgba(245,158,11,0.12);border:1px solid rgba(245,158,11,0.2);">
+          <i class="bi bi-key-fill" style="color:var(--amber);"></i>
+        </div>
+        <div>
+          <h2 style="font-weight:700;color:var(--text);">Change Password</h2>
+          <p style="font-size:0.8rem;color:var(--text-muted);">Update your account password</p>
+        </div>
+      </div>
+
+      <form [formGroup]="passwordForm" (ngSubmit)="changePassword()" class="flex flex-col gap-4">
+        <div>
+          <label class="field-label">New Password</label>
+          <div class="relative">
+            <input formControlName="newPassword" [type]="showNewPass ? 'text' : 'password'"
+                   class="input-field" placeholder="Min 6 characters" style="padding-right:2.8rem;">
+            <button type="button" (click)="showNewPass = !showNewPass"
+                    class="absolute right-3 top-1/2 -translate-y-1/2"
+                    style="background:none;border:none;cursor:pointer;color:var(--text-muted);padding:0;">
+              <i [class]="'bi '+(showNewPass ? 'bi-eye-slash' : 'bi-eye')"></i>
+            </button>
+          </div>
+          <div *ngIf="pf.newPassword.value" class="mt-2">
+            <div style="height:4px;background:rgba(255,255,255,0.1);border-radius:2px;">
+              <div [style]="'height:100%;border-radius:2px;width:'+(passwordStrength*25)+'%;background:'+strengthColor+';transition:all 0.3s;'"></div>
+            </div>
+            <p class="text-xs mt-1" [style]="'color:'+strengthColor">{{ strengthLabel }}</p>
+          </div>
+          <p *ngIf="pf.newPassword.touched && pf.newPassword.invalid" class="text-xs mt-1" style="color:#f87171;">Min 6 characters.</p>
+        </div>
+
+        <div>
+          <label class="field-label">Confirm New Password</label>
+          <div class="relative">
+            <input formControlName="confirmPassword" [type]="showConfirmPass ? 'text' : 'password'"
+                   class="input-field" placeholder="Repeat password" style="padding-right:2.8rem;">
+            <button type="button" (click)="showConfirmPass = !showConfirmPass"
+                    class="absolute right-3 top-1/2 -translate-y-1/2"
+                    style="background:none;border:none;cursor:pointer;color:var(--text-muted);padding:0;">
+              <i [class]="'bi '+(showConfirmPass ? 'bi-eye-slash' : 'bi-eye')"></i>
+            </button>
+          </div>
+          <p *ngIf="pf.confirmPassword.touched && pf.confirmPassword.invalid" class="text-xs mt-1" style="color:#f87171;">Required.</p>
+        </div>
+
+        <button type="submit" class="btn-primary flex items-center justify-center gap-2 mt-2"
+                [disabled]="isChangingPassword" style="width:100%;">
+          <span *ngIf="isChangingPassword" class="inline-block w-4 h-4 rounded-full"
+                style="border:2px solid rgba(255,255,255,0.3);border-top-color:white;animation:spin 0.8s linear infinite;"></span>
+          <i *ngIf="!isChangingPassword" class="bi bi-shield-check-fill"></i>
+          {{ isChangingPassword ? 'Saving...' : 'Change Password' }}
+        </button>
+      </form>
+    </div>
+
+    <!-- Notifications section -->
+    <div class="glass p-6 mb-6">
+      <div class="flex items-center gap-3 mb-5">
+        <div class="w-10 h-10 rounded-xl flex items-center justify-center"
+             style="background:rgba(245,158,11,0.12);border:1px solid rgba(245,158,11,0.2);">
+          <i class="bi bi-bell-fill" style="color:var(--amber);"></i>
+        </div>
+        <div>
+          <h2 style="font-weight:700;color:var(--text);">Notifications</h2>
+          <p style="font-size:0.8rem;color:var(--text-muted);">Manage email notifications</p>
+        </div>
+      </div>
+      <div class="flex flex-col gap-4">
+        <div *ngFor="let item of [
+          { label: 'Subscription expiry alerts', desc: 'Get notified before your plan expires', on: true },
+          { label: 'Payment receipts', desc: 'Receive email confirmation after payments', on: true },
+          { label: 'Security alerts', desc: 'Notify on new login or password change', on: true }
+        ]" class="flex items-center justify-between py-2"
+             style="border-bottom:1px solid rgba(255,255,255,0.06);">
+          <div>
+            <p style="color:var(--text);font-size:0.9rem;font-weight:500;">{{ item.label }}</p>
+            <p style="color:var(--text-muted);font-size:0.78rem;">{{ item.desc }}</p>
+          </div>
+          <div class="relative" style="width:44px;height:24px;cursor:pointer;">
+            <div [style]="'width:44px;height:24px;border-radius:12px;background:'+(item.on?'var(--amber)':'rgba(255,255,255,0.15)')+';transition:background 0.3s;'"></div>
+            <div [style]="'position:absolute;top:3px;width:18px;height:18px;border-radius:9px;background:white;transition:left 0.3s;left:'+(item.on?'23px':'3px')+';'"></div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Danger Zone -->
+    <div class="glass p-6" style="border-color:rgba(248,113,113,0.2);">
+      <div class="flex items-center gap-3 mb-4">
+        <div class="w-10 h-10 rounded-xl flex items-center justify-center"
+             style="background:rgba(248,113,113,0.12);border:1px solid rgba(248,113,113,0.2);">
+          <i class="bi bi-exclamation-triangle-fill" style="color:#f87171;"></i>
+        </div>
+        <div>
+          <h2 style="font-weight:700;color:#f87171;">Danger Zone</h2>
+          <p style="font-size:0.8rem;color:var(--text-muted);">Irreversible actions</p>
+        </div>
+      </div>
+
+      <div class="flex items-center justify-between">
+        <div>
+          <p style="color:var(--text);font-size:0.9rem;font-weight:500;">Delete Account</p>
+          <p style="color:var(--text-muted);font-size:0.78rem;">Permanently remove your account and all data.</p>
+        </div>
+        <button (click)="showDeleteConfirm = true"
+                class="px-4 py-2 rounded-lg text-sm font-bold transition-all duration-200"
+                style="background:rgba(248,113,113,0.12);border:1px solid rgba(248,113,113,0.3);color:#f87171;">
+          Delete
+        </button>
+      </div>
+
+      <!-- Confirm modal -->
+      <div *ngIf="showDeleteConfirm"
+           class="fixed inset-0 flex items-center justify-center z-50"
+           style="background:rgba(0,0,0,0.7);">
+        <div class="glass p-8 max-w-sm w-full mx-4">
+          <h3 style="font-family:'Syne',sans-serif;font-weight:800;color:#f87171;font-size:1.3rem;margin-bottom:1rem;">Delete Account?</h3>
+          <p style="color:var(--text-muted);margin-bottom:1.5rem;">This will permanently delete your account, all subscriptions, and payment history. This cannot be undone.</p>
+          <div class="flex gap-3">
+            <button (click)="showDeleteConfirm = false" class="btn-secondary flex-1" style="text-align:center;">Cancel</button>
+            <button (click)="deleteAccount()" [disabled]="isDeleting"
+                    class="flex-1 flex items-center justify-center gap-2 px-4 py-2 rounded-lg font-bold transition-all duration-200"
+                    style="background:#f87171;color:white;border:none;cursor:pointer;">
+              <span *ngIf="isDeleting" class="inline-block w-4 h-4 rounded-full"
+                    style="border:2px solid rgba(255,255,255,0.3);border-top-color:white;animation:spin 0.8s linear infinite;"></span>
+              {{ isDeleting ? 'Deleting...' : 'Yes, Delete' }}
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+  </div>
+</div>
+

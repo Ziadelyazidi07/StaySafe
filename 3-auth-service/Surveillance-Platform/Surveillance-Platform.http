@@ -1,0 +1,6 @@
+@Surveillance_Platform_HostAddress = http://localhost:5070
+
+GET {{Surveillance_Platform_HostAddress}}/weatherforecast/
+Accept: application/json
+
+###

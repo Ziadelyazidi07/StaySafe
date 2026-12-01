@@ -1,0 +1,138 @@
+<div class="page-wrapper grid-bg">
+
+  <!-- ── HERO ─────────────────────────────────────── -->
+  <section class="relative min-h-[88vh] flex items-center overflow-hidden px-6">
+
+    <!-- Background glow -->
+    <div class="absolute inset-0 pointer-events-none">
+      <div style="position:absolute; top:-20%; left:50%; transform:translateX(-50%);
+                  width:700px; height:700px; border-radius:50%;
+                  background: radial-gradient(circle, rgba(245,158,11,0.08) 0%, transparent 70%);"></div>
+    </div>
+
+    <div class="max-w-7xl mx-auto w-full grid grid-cols-1 lg:grid-cols-2 gap-16 items-center py-24">
+
+      <!-- Left text -->
+      <div class="flex flex-col gap-6">
+        <span class="section-eyebrow animate-fade-up">
+          Next-Generation AI Surveillance
+        </span>
+
+        <h1 class="section-title animate-fade-up delay-1"
+            style="font-size: clamp(2.4rem, 5vw, 3.8rem); color: var(--text);">
+          Intelligent Security<br>
+          <span style="color: var(--amber);">Powered by AI</span>
+        </h1>
+
+        <p class="animate-fade-up delay-2"
+           style="color: var(--text-muted); font-size: 1.05rem; line-height: 1.8; max-width: 480px;">
+          Protect your home or business with AI cameras that detect threats, recognize faces, and send real-time alerts — 24/7, from anywhere.
+        </p>
+
+        <div class="flex flex-wrap gap-3 animate-fade-up delay-3">
+          <button (click)="goToPricing()" class="btn-amber">
+            <i class="bi bi-rocket-takeoff-fill"></i> Get Started
+          </button>
+          <button (click)="goToFeatures()" class="btn-ghost">
+            <i class="bi bi-play-circle"></i> See Features
+          </button>
+        </div>
+
+        <!-- Stats row -->
+        <div class="flex gap-8 mt-4 animate-fade-up delay-4">
+          <div *ngFor="let s of stats">
+            <div style="font-family:'Syne',sans-serif; font-size:1.6rem; font-weight:800; color:var(--amber);">
+              {{s.value}}
+            </div>
+            <div style="font-size:0.8rem; color:var(--text-muted); margin-top:0.15rem;">{{s.label}}</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Right image -->
+      <div class="flex justify-center animate-float">
+        <div class="relative">
+          <div style="position:absolute; inset:-30px; border-radius:50%;
+                      background: radial-gradient(circle, rgba(245,158,11,0.12) 0%, transparent 70%);"></div>
+          <img src="/assets/images/robot.png" alt="AI Surveillance Robot"
+               style="max-width:460px; width:100%; filter: drop-shadow(0 20px 60px rgba(245,158,11,0.2)); position:relative; z-index:1;">
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ── FEATURES OVERVIEW ─────────────────────────────────────── -->
+  <section class="py-24 px-6">
+    <div class="max-w-7xl mx-auto">
+
+      <div class="text-center mb-16">
+        <span class="section-eyebrow">Core Features</span>
+        <h2 class="section-title mt-3" style="font-size:2.4rem; color:var(--text);">
+          What you get with <span style="color:var(--amber);">StaySafe</span>
+        </h2>
+        <p style="color:var(--text-muted); margin-top:0.75rem; font-size:1rem;">
+          One of the most powerful real-time video processing solutions on the market.
+        </p>
+      </div>
+
+      <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5">
+        <div *ngFor="let f of features; let i = index"
+             class="feature-card animate-fade-up"
+             [style.animation-delay]="(i * 0.1) + 's'">
+          <div class="w-11 h-11 rounded-xl flex items-center justify-center mb-4"
+               style="background: rgba(245,158,11,0.1); border: 1px solid rgba(245,158,11,0.2);">
+            <i [class]="'bi ' + f.icon" style="color:var(--amber); font-size:1.2rem;"></i>
+          </div>
+          <h3 style="font-weight:700; font-size:1rem; color:var(--text); margin-bottom:0.5rem;">{{f.title}}</h3>
+          <p style="color:var(--text-muted); font-size:0.875rem; line-height:1.65;">{{f.desc}}</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ── HOW IT WORKS ─────────────────────────────────────── -->
+  <section class="py-20 px-6" style="background: var(--surface-2);">
+    <div class="max-w-5xl mx-auto">
+      <div class="text-center mb-14">
+        <span class="section-eyebrow">How it works</span>
+        <h2 class="section-title mt-3" style="font-size:2.2rem; color:var(--text);">
+          Three steps to full protection
+        </h2>
+      </div>
+      <div class="grid grid-cols-1 md:grid-cols-3 gap-8">
+        <div *ngFor="let step of steps; let i = index"
+             class="text-center animate-fade-up"
+             [style.animation-delay]="(i*0.15) + 's'">
+          <div class="w-16 h-16 rounded-2xl mx-auto flex items-center justify-center mb-5"
+               style="background: rgba(245,158,11,0.1); border: 1px solid rgba(245,158,11,0.25);">
+            <span style="font-family:'Syne',sans-serif; font-weight:800; font-size:1.5rem; color:var(--amber);">
+              {{i + 1}}
+            </span>
+          </div>
+          <h3 style="font-weight:700; font-size:1.05rem; color:var(--text); margin-bottom:0.5rem;">{{step.title}}</h3>
+          <p style="color:var(--text-muted); font-size:0.875rem; line-height:1.65;">{{step.desc}}</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ── CTA ─────────────────────────────────────── -->
+  <section class="py-24 px-6">
+    <div class="max-w-2xl mx-auto text-center">
+      <div class="glass p-10 animate-glow">
+        <i class="bi bi-shield-check-fill" style="color:var(--amber); font-size:2.5rem; display:block; margin-bottom:1rem;"></i>
+        <h2 class="section-title" style="font-size:2rem; color:var(--text); margin-bottom:0.75rem;">
+          Ready to secure your space?
+        </h2>
+        <p style="color:var(--text-muted); margin-bottom:1.75rem; font-size:0.97rem;">
+          Join thousands of satisfied customers protecting homes and businesses with StaySafe.
+        </p>
+        <button (click)="goToPricing()" class="btn-amber" style="font-size:1rem; padding: 0.8rem 2.5rem;">
+          <i class="bi bi-rocket-takeoff-fill"></i> Start Free Trial
+        </button>
+      </div>
+    </div>
+  </section>
+
+</div>
+

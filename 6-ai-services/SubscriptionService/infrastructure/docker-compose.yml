@@ -1,0 +1,70 @@
+services:
+  # 1. Message Broker (RabbitMQ) - Ports externes modifiés
+  rabbitmq:
+    image: rabbitmq:3-management-alpine
+    container_name: surveillance-rabbitmq
+    ports:
+      - "5673:5672"   # Modifié pour éviter le conflit
+      - "15673:15672" # Interface Web modifiée
+    volumes:
+      - rabbitmq_data:/var/lib/rabbitmq
+    networks:
+      - surveillance-network
+
+  # 2. Base de données principale (PostgreSQL) - Port externe changé à 5433
+  postgres:
+    image: postgres:15-alpine
+    container_name: surveillance-postgres
+    environment:
+      POSTGRES_USER: admin
+      POSTGRES_PASSWORD: ${SUBSCRIPTION_DB_PASSWORD}
+      POSTGRES_DB: subscription_db
+    ports:
+      - "5434:5432"   # Changé à 5433 pour libérer le port 5432 de ton Windows
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    networks:
+      - surveillance-network
+
+  # 3. Stockage d'objets pour les clips vidéo (MinIO)
+  minio:
+    image: minio/minio:latest
+    container_name: surveillance-minio
+    ports:
+      - "9000:9000"
+      - "9001:9001"
+    environment:
+      MINIO_ROOT_USER: minioadmin
+      MINIO_ROOT_PASSWORD: ${MINIO_ROOT_PASSWORD}
+    command: server /data --console-address ":9001"
+    volumes:
+      - minio_data:/data
+    networks:
+      - surveillance-network
+
+  # 4. Orchestrateur de Workflow (Temporal.io)
+  temporal:
+    image: temporalio/auto-setup:1.22.0
+    container_name: surveillance-temporal
+    ports:
+      - "7233:7233"
+      - "8082:8080"
+    environment:
+      - DB=postgresql
+      - DB_SERVER=postgres
+      - DB_PORT=5432   # Dans le réseau Docker interne, la BDD reste sur le port 5432
+      - POSTGRES_USER=admin
+      - POSTGRES_PWD=${SUBSCRIPTION_DB_PASSWORD}
+    depends_on:
+      - postgres
+    networks:
+      - surveillance-network
+
+networks:
+  surveillance-network:
+    driver: bridge
+
+volumes:
+  rabbitmq_data:
+  postgres_data:
+  minio_data:

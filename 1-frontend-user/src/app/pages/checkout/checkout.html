@@ -1,0 +1,233 @@
+<div class="page-wrapper grid-bg">
+  <div class="max-w-6xl mx-auto px-6 py-12">
+
+    <!-- Back link -->
+    <a routerLink="/pricing"
+       class="inline-flex items-center gap-2 mb-8 text-sm transition-colors duration-200"
+       style="color:var(--text-muted);text-decoration:none;"
+       onmouseover="this.style.color='var(--amber)'"
+       onmouseout="this.style.color='var(--text-muted)'">
+      <i class="bi bi-arrow-left"></i> Back to Pricing
+    </a>
+
+    <!-- Loading plans -->
+    <div *ngIf="isLoadingPlans" class="text-center py-20">
+      <div class="spinner-border" style="color:var(--amber);width:2.5rem;height:2.5rem;border-width:3px;border-style:solid;border-color:var(--amber) transparent transparent transparent;border-radius:50%;animation:spin 0.8s linear infinite;display:inline-block;"></div>
+      <p class="mt-4" style="color:var(--text-muted);">Loading plans...</p>
+    </div>
+
+    <!-- SUCCESS DONE STATE -->
+    <div *ngIf="step === 'done'" class="text-center py-20 animate-fade-up">
+      <div class="w-20 h-20 rounded-full flex items-center justify-center mx-auto mb-6"
+           style="background:rgba(34,197,94,0.15);border:2px solid #22c55e;">
+        <i class="bi bi-check-lg" style="color:#22c55e;font-size:2.5rem;"></i>
+      </div>
+      <h2 style="font-family:'Syne',sans-serif;font-weight:800;font-size:2rem;color:var(--text);">Payment Successful!</h2>
+      <p class="mt-3" style="color:var(--text-muted);">{{ successMessage }}</p>
+      <p class="mt-2 text-sm" style="color:var(--text-muted);">Redirecting to your profile...</p>
+      <a routerLink="/profile" class="btn-primary mt-6 inline-block">Go to Profile</a>
+    </div>
+
+    <!-- MAIN LAYOUT -->
+    <div *ngIf="!isLoadingPlans && step !== 'done'" class="grid grid-cols-1 lg:grid-cols-5 gap-8">
+
+      <!-- FORM -->
+      <div class="lg:col-span-3 animate-fade-up">
+        <div class="glass p-8">
+
+          <div class="flex items-center gap-3 mb-6">
+            <div class="w-10 h-10 rounded-xl flex items-center justify-center"
+                 style="background:rgba(245,158,11,0.12);border:1px solid rgba(245,158,11,0.25);">
+              <i class="bi bi-credit-card-fill" style="color:var(--amber);"></i>
+            </div>
+            <div>
+              <h2 style="font-family:'Syne',sans-serif;font-weight:800;font-size:1.3rem;color:var(--text);">
+                Complete Your Order
+              </h2>
+              <p style="font-size:0.8rem;color:var(--text-muted);">Secure checkout — 256-bit SSL encrypted</p>
+            </div>
+          </div>
+
+          <!-- Alerts -->
+          <div *ngIf="successMessage && step !== 'done'" class="alert-success mb-5">
+            <i class="bi bi-check-circle-fill mr-2"></i>{{ successMessage }}
+          </div>
+          <div *ngIf="errorMessage" class="alert-error mb-5">
+            <i class="bi bi-exclamation-triangle-fill mr-2"></i>{{ errorMessage }}
+          </div>
+
+          <!-- Plan selector (if multiple plans loaded) -->
+          <div *ngIf="plans.length > 1" class="mb-6">
+            <p style="font-size:0.78rem;font-weight:700;color:var(--text-muted);letter-spacing:0.06em;text-transform:uppercase;margin-bottom:0.75rem;">
+              Select Plan
+            </p>
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+              <div *ngFor="let plan of plans"
+                   (click)="selectPlan(plan)"
+                   class="rounded-xl p-3 cursor-pointer transition-all duration-200"
+                   [style]="selectedPlan?.id === plan.id
+                     ? 'border:2px solid var(--amber);background:rgba(245,158,11,0.08);'
+                     : 'border:1px solid rgba(255,255,255,0.08);background:rgba(255,255,255,0.02);'">
+                <p style="font-weight:700;color:var(--text);font-size:0.9rem;">{{ plan.name }}</p>
+                <p style="color:var(--amber);font-weight:800;font-size:1.1rem;">${{ plan.price }}<span style="color:var(--text-muted);font-size:0.75rem;font-weight:400;">/mo</span></p>
+                <p *ngIf="plan.description" style="color:var(--text-muted);font-size:0.73rem;margin-top:2px;">{{ plan.description }}</p>
+              </div>
+            </div>
+          </div>
+
+          <form [formGroup]="form" (ngSubmit)="submit()" class="flex flex-col gap-5">
+
+            <!-- Personal info -->
+            <div>
+              <p style="font-size:0.78rem;font-weight:700;color:var(--text-muted);letter-spacing:0.06em;text-transform:uppercase;margin-bottom:0.75rem;">
+                Personal Information
+              </p>
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                <div>
+                  <label class="field-label">Full Name</label>
+                  <input formControlName="fullName" type="text" class="input-field" placeholder="John Doe">
+                  <p *ngIf="f.fullName.touched && f.fullName.invalid" class="text-xs mt-1" style="color:#f87171;">Min 3 characters.</p>
+                </div>
+                <div>
+                  <label class="field-label">Email</label>
+                  <input formControlName="email" type="email" class="input-field" placeholder="john@email.com">
+                  <p *ngIf="f.email.touched && f.email.invalid" class="text-xs mt-1" style="color:#f87171;">Valid email required.</p>
+                </div>
+              </div>
+            </div>
+
+            <!-- Payment Method Selector -->
+            <div>
+              <p style="font-size:0.78rem;font-weight:700;color:var(--text-muted);letter-spacing:0.06em;text-transform:uppercase;margin-bottom:0.75rem;">
+                Payment Method
+              </p>
+              <div class="flex gap-3 flex-wrap">
+                <button *ngFor="let pm of paymentMethods"
+                        type="button"
+                        (click)="selectedPaymentMethod = pm.key"
+                        class="flex items-center gap-2 px-4 py-2 rounded-lg text-sm transition-all duration-200"
+                        [style]="selectedPaymentMethod === pm.key
+                          ? 'border:2px solid var(--amber);background:rgba(245,158,11,0.1);color:var(--text);'
+                          : 'border:1px solid rgba(255,255,255,0.1);background:transparent;color:var(--text-muted);'">
+                  <i [class]="'bi ' + pm.icon"></i> {{ pm.label }}
+                </button>
+              </div>
+            </div>
+
+            <!-- Card Details (only for card payments) -->
+            <div *ngIf="selectedPaymentMethod === 'CreditCard' || selectedPaymentMethod === 'DebitCard'">
+              <p style="font-size:0.78rem;font-weight:700;color:var(--text-muted);letter-spacing:0.06em;text-transform:uppercase;margin-bottom:0.75rem;">
+                Card Details
+              </p>
+
+              <div class="mb-4">
+                <label class="field-label">Card Number</label>
+                <div class="relative">
+                  <input formControlName="cardNumber" type="text" class="input-field"
+                         placeholder="1234 5678 1234 5678"
+                         maxlength="19"
+                         (input)="formatCard($event)"
+                         style="letter-spacing:0.1em;padding-right:3.5rem;">
+                  <div class="absolute right-3 top-1/2 -translate-y-1/2 flex gap-1">
+                    <i class="bi bi-credit-card" style="color:var(--text-muted);font-size:0.9rem;"></i>
+                  </div>
+                </div>
+                <p *ngIf="f.cardNumber.touched && f.cardNumber.invalid" class="text-xs mt-1" style="color:#f87171;">16-digit card number required.</p>
+              </div>
+
+              <div class="grid grid-cols-2 gap-4">
+                <div>
+                  <label class="field-label">Expiry (MM/YY)</label>
+                  <input formControlName="expiry" type="text" class="input-field"
+                         placeholder="08/26" maxlength="5"
+                         (input)="formatExpiry($event)">
+                  <p *ngIf="f.expiry.touched && f.expiry.invalid" class="text-xs mt-1" style="color:#f87171;">Format: MM/YY</p>
+                </div>
+                <div>
+                  <label class="field-label">CVV</label>
+                  <div class="relative">
+                    <input formControlName="cvv" [type]="showCvv ? 'text' : 'password'"
+                           class="input-field" placeholder="•••" maxlength="4"
+                           style="padding-right:2.8rem;">
+                    <button type="button" (click)="showCvv = !showCvv"
+                            class="absolute right-3 top-1/2 -translate-y-1/2"
+                            style="background:none;border:none;cursor:pointer;color:var(--text-muted);padding:0;">
+                      <i [class]="'bi '+(showCvv ? 'bi-eye-slash' : 'bi-eye')"></i>
+                    </button>
+                  </div>
+                  <p *ngIf="f.cvv.touched && f.cvv.invalid" class="text-xs mt-1" style="color:#f87171;">3–4 digits required.</p>
+                </div>
+              </div>
+            </div>
+
+            <!-- PayPal notice -->
+            <div *ngIf="selectedPaymentMethod === 'PayPal'"
+                 class="rounded-xl p-5 text-center"
+                 style="background:rgba(0,112,243,0.08);border:1px solid rgba(0,112,243,0.2);">
+              <i class="bi bi-paypal" style="color:#0070F3;font-size:2rem;"></i>
+              <p class="mt-2" style="color:var(--text);">You will be redirected to PayPal to complete your payment securely.</p>
+              <p class="text-xs mt-1" style="color:var(--text-muted);">Fill in your name and email above, then click Pay Now.</p>
+            </div>
+
+            <!-- Submit -->
+            <button type="submit" class="btn-primary flex items-center justify-center gap-2 mt-2"
+                    [disabled]="isSubmitting || !selectedPlan"
+                    style="width:100%;">
+              <span *ngIf="isSubmitting" class="inline-block w-4 h-4 rounded-full"
+                    style="border:2px solid rgba(255,255,255,0.3);border-top-color:white;animation:spin 0.8s linear infinite;"></span>
+              <i *ngIf="!isSubmitting" class="bi bi-lock-fill"></i>
+              {{ isSubmitting ? 'Processing...' : ('Pay $' + (selectedPlan?.price || 0) + '/month') }}
+            </button>
+
+          </form>
+        </div>
+      </div>
+
+      <!-- ORDER SUMMARY -->
+      <div class="lg:col-span-2 animate-fade-up">
+
+        <!-- Plan Summary -->
+        <div class="glass p-6 mb-4" *ngIf="selectedPlan">
+          <h3 class="mb-4" style="font-family:'Syne',sans-serif;font-weight:800;font-size:1.1rem;color:var(--text);">
+            Order Summary
+          </h3>
+          <div class="flex justify-between items-center mb-3">
+            <span style="color:var(--text-muted);">Plan</span>
+            <span style="color:var(--text);font-weight:700;">{{ selectedPlan.name }}</span>
+          </div>
+          <div class="flex justify-between items-center mb-3">
+            <span style="color:var(--text-muted);">Duration</span>
+            <span style="color:var(--text);">{{ selectedPlan.durationInDays }} days</span>
+          </div>
+          <div class="flex justify-between items-center mb-3">
+            <span style="color:var(--text-muted);">Billing</span>
+            <span style="color:var(--text);">Monthly</span>
+          </div>
+          <hr style="border-color:rgba(255,255,255,0.08);margin:1rem 0;">
+          <div class="flex justify-between items-center">
+            <span style="color:var(--text);font-weight:700;">Total</span>
+            <span style="color:var(--amber);font-weight:800;font-size:1.3rem;">${{ selectedPlan.price }}</span>
+          </div>
+          <p *ngIf="selectedPlan.description" class="mt-3 text-sm" style="color:var(--text-muted);">
+            {{ selectedPlan.description }}
+          </p>
+        </div>
+
+        <!-- Trust badges -->
+        <div class="glass p-5">
+          <div class="flex flex-col gap-3">
+            <div *ngFor="let badge of trustBadges" class="flex items-center gap-3">
+              <div class="w-8 h-8 rounded-lg flex items-center justify-center"
+                   style="background:rgba(245,158,11,0.1);">
+                <i [class]="'bi '+badge.icon" style="color:var(--amber);font-size:0.9rem;"></i>
+              </div>
+              <span style="color:var(--text-muted);font-size:0.85rem;">{{ badge.text }}</span>
+            </div>
+          </div>
+        </div>
+
+      </div>
+    </div>
+  </div>
+</div>
+

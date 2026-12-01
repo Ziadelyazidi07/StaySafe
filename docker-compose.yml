@@ -1,0 +1,212 @@
+services:
+
+  # ── PostgreSQL ──────────────────────────────────────────────────
+  postgres:
+    image: postgres:16-alpine
+    container_name: postgres
+    environment:
+      POSTGRES_DB: surveillancePlateform
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: "${POSTGRES_PASSWORD}"
+    ports:
+      - "5432:5432"
+    volumes:
+      - postgres-data:/var/lib/postgresql/data
+    networks:
+      - staysafe-net
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U postgres -d surveillancePlateform"]
+      interval: 5s
+      timeout: 5s
+      retries: 20
+      start_period: 10s
+    restart: unless-stopped
+
+  # ── SQL Server ──────────────────────────────────────────────────
+  sqlserver:
+    image: mcr.microsoft.com/mssql/server:2022-latest
+    container_name: sqlserver
+    environment:
+      SA_PASSWORD: "${MSSQL_SA_PASSWORD}"
+      ACCEPT_EULA: "Y"
+      MSSQL_PID: "Express"
+    ports:
+      - "1433:1433"
+    volumes:
+      - sqlserver-data:/var/opt/mssql
+      - ./sqlserver-init/entrypoint.sh:/entrypoint-custom.sh
+    entrypoint: ["/bin/bash", "/entrypoint-custom.sh"]
+    networks:
+      - staysafe-net
+    healthcheck:
+      test: ["CMD-SHELL", "/opt/mssql-tools18/bin/sqlcmd -S localhost -U sa -P '${MSSQL_SA_PASSWORD}' -Q 'SELECT name FROM sys.databases WHERE name=N\"AdminDB\"' -C -l 10 || exit 1"]
+      interval: 15s
+      timeout: 15s
+      retries: 20
+      start_period: 60s
+    restart: unless-stopped
+
+  # ── RabbitMQ ────────────────────────────────────────────────────
+  rabbitmq:
+    image: rabbitmq:3.13-management-alpine
+    container_name: rabbitmq
+    environment:
+      RABBITMQ_DEFAULT_USER: guest
+      RABBITMQ_DEFAULT_PASS: guest
+    ports:
+      - "5672:5672"
+      - "15672:15672"
+    volumes:
+      - rabbitmq-data:/var/lib/rabbitmq
+    networks:
+      - staysafe-net
+    healthcheck:
+      test: ["CMD", "rabbitmq-diagnostics", "ping"]
+      interval: 10s
+      timeout: 10s
+      retries: 15
+      start_period: 20s
+    restart: unless-stopped
+
+  # ── MS3: Auth Service (ASP.NET Core) ───────────────────────────
+  auth-service:
+    restart: on-failure
+    build:
+      context: ./3-auth-service/Surveillance-Platform
+      dockerfile: Dockerfile
+    container_name: auth-service
+    ports:
+      - "5000:5000"
+    environment:
+      - ASPNETCORE_URLS=http://+:5000
+      - ASPNETCORE_ENVIRONMENT=Production
+      - ConnectionStrings__DefaultConnection=Host=postgres;Port=5432;Database=surveillancePlateform;Username=postgres;Password=${POSTGRES_PASSWORD}
+      - Jwt__Key=${AUTH_JWT_KEY}
+      - Jwt__Issuer=SurveillancePlatform
+      - Jwt__Audience=SurveillancePlatformUsers
+      - Jwt__ExpiresMinutes=15
+      - Jwt__RefreshTokenExpiryDays=7
+      - AppSettings__BaseUrl=http://localhost:8080
+      - AppSettings__FrontendUrl=http://localhost:4200
+      - EmailSettings__SmtpHost=smtp.gmail.com
+      - EmailSettings__SmtpPort=587
+      - EmailSettings__SenderEmail=${SMTP_SENDER_EMAIL}
+      - EmailSettings__SenderName=StaySafe Platform
+      - EmailSettings__AppPassword=${SMTP_APP_PASSWORD}
+      - GoogleAuth__ClientId=${GOOGLE_CLIENT_ID}
+      - RabbitMQ__Host=rabbitmq
+      - RabbitMQ__Port=5672
+      - RabbitMQ__Username=guest
+      - RabbitMQ__Password=guest
+      - RabbitMQ__Exchange=securevision
+    depends_on:
+      postgres:
+        condition: service_healthy
+      rabbitmq:
+        condition: service_healthy
+    networks:
+      - staysafe-net
+
+# ── MS5: Employee Auth Service ─────────────────────────────────
+  employee-auth-service:
+    build:
+      context: ./5-application-services
+      dockerfile: Dockerfile
+    container_name: employee-auth-service
+    ports:
+      - "5001:5001"
+    environment:
+      - ASPNETCORE_URLS=http://+:5001
+      - ASPNETCORE_ENVIRONMENT=Production
+      - ApiGateway__BaseUrl=http://api-gateway:8080
+      - Jwt__Key=${AUTH_JWT_KEY}
+      - Cors__AllowedOrigins__0=http://localhost:4200
+      - Cors__AllowedOrigins__1=http://localhost:4300
+    depends_on:
+      - api-gateway
+      - auth-service
+    networks:
+      - staysafe-net
+    restart: on-failure
+  
+  # ── MS4: Admin Service (Spring Boot) ───────────────────────────
+  admin-service:
+    build:
+      context: ./4-admin-service
+      dockerfile: Dockerfile
+    container_name: admin-service
+    ports:
+      - "8081:8081"
+    environment:
+      - SPRING_DATASOURCE_URL=jdbc:sqlserver://sqlserver:1433;databaseName=AdminDB;encrypt=false;trustServerCertificate=true
+      - SPRING_DATASOURCE_USERNAME=sa
+      - SPRING_DATASOURCE_PASSWORD=${MSSQL_SA_PASSWORD}
+      - SPRING_RABBITMQ_HOST=rabbitmq
+      - SPRING_RABBITMQ_PORT=5672
+      - SPRING_RABBITMQ_USERNAME=guest
+      - SPRING_RABBITMQ_PASSWORD=guest
+      - SPRING_JPA_HIBERNATE_DDL_AUTO=update
+      - AUTH_SERVICE_URL=http://auth-service:5000
+      - JWT_SECRET=${ADMIN_JWT_SECRET}
+      - DEFAULT_ADMIN_PASSWORD=${DEFAULT_ADMIN_PASSWORD}
+      - JWT_EXPIRATION=86400000
+    depends_on:
+      sqlserver:
+        condition: service_healthy
+      rabbitmq:
+        condition: service_healthy
+    networks:
+      - staysafe-net
+    restart: on-failure
+
+  # ── API Gateway (Spring Cloud Gateway) ─────────────────────────
+  api-gateway:
+    build:
+      context: ./api-gateway
+      dockerfile: Dockerfile
+    container_name: api-gateway
+    ports:
+      - "8080:8080"
+    depends_on:
+      - auth-service
+      - admin-service
+    networks:
+      - staysafe-net
+    restart: on-failure
+
+  # ── MS1: Frontend User (Angular) ───────────────────────────────
+  frontend-user:
+    build:
+      context: ./1-frontend-user
+      dockerfile: Dockerfile
+    container_name: frontend-user
+    ports:
+      - "4200:80"
+    depends_on:
+      - api-gateway
+    networks:
+      - staysafe-net
+    restart: unless-stopped
+
+  # ── MS2: Frontend Admin (Angular) ──────────────────────────────
+  frontend-admin:
+    build:
+      context: ./2-frontend-admin
+      dockerfile: Dockerfile
+    container_name: frontend-admin
+    ports:
+      - "4300:80"
+    depends_on:
+      - api-gateway
+    networks:
+      - staysafe-net
+    restart: unless-stopped
+
+volumes:
+  postgres-data:
+  sqlserver-data:
+  rabbitmq-data:
+
+networks:
+  staysafe-net:
+    driver: bridge

@@ -1,0 +1,155 @@
+<div class="page-wrapper grid-bg">
+
+  <!-- ── HEADER ── -->
+  <section class="py-20 px-6 text-center relative overflow-hidden">
+    <div style="position:absolute;top:-100px;left:50%;transform:translateX(-50%);
+                width:600px;height:400px;border-radius:50%;
+                background:radial-gradient(ellipse,rgba(245,158,11,0.07) 0%,transparent 70%);
+                pointer-events:none;"></div>
+    <span class="section-eyebrow animate-fade-up">Platform Features</span>
+    <h1 class="section-title animate-fade-up delay-1 mt-3"
+        style="font-size:clamp(2rem,4vw,3rem);color:var(--text);">
+      Powerful AI Surveillance<br><span style="color:var(--amber);">Built for the Real World</span>
+    </h1>
+    <p class="animate-fade-up delay-2 mt-4"
+       style="color:var(--text-muted);font-size:1rem;max-width:520px;margin:1rem auto 0;line-height:1.8;">
+      Take full control of your video infrastructure with intelligent monitoring,
+      real-time alerts, and advanced analytics — all in one platform.
+    </p>
+  </section>
+
+  <!-- ── MAIN FEATURES GRID ── -->
+  <section class="px-6 pb-20">
+    <div class="max-w-6xl mx-auto grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
+      <div *ngFor="let f of mainFeatures; let i = index"
+           class="feature-card animate-fade-up"
+           [style.animation-delay]="(i*0.08)+'s'">
+        <div class="w-12 h-12 rounded-xl flex items-center justify-center mb-5"
+             style="background:rgba(245,158,11,0.1);border:1px solid rgba(245,158,11,0.2);">
+          <i [class]="'bi '+f.icon" style="color:var(--amber);font-size:1.3rem;"></i>
+        </div>
+        <h3 style="font-weight:700;font-size:1.05rem;color:var(--text);margin-bottom:0.5rem;">{{f.title}}</h3>
+        <p style="color:var(--text-muted);font-size:0.875rem;line-height:1.7;">{{f.desc}}</p>
+        <ul *ngIf="f.bullets" class="mt-4 flex flex-col gap-1.5">
+          <li *ngFor="let b of f.bullets" class="flex items-center gap-2 text-xs" style="color:var(--text-muted);">
+            <i class="bi bi-check2" style="color:var(--amber);font-size:0.85rem;"></i> {{b}}
+          </li>
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  <!-- ── WHY SECTION ── -->
+  <section class="py-20 px-6" style="background:var(--surface-2);">
+    <div class="max-w-5xl mx-auto">
+      <div class="text-center mb-14">
+        <span class="section-eyebrow">Why StaySafe?</span>
+        <h2 class="section-title mt-3" style="font-size:2.2rem;color:var(--text);">
+          Built Different, Built Better
+        </h2>
+      </div>
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-5">
+        <div *ngFor="let w of whyItems; let i = index"
+             class="flex gap-4 p-5 rounded-2xl animate-fade-up"
+             style="background:var(--surface-3);border:1px solid var(--border);"
+             [style.animation-delay]="(i*0.07)+'s'">
+          <div class="w-10 h-10 flex-shrink-0 rounded-xl flex items-center justify-center"
+               style="background:rgba(245,158,11,0.1);border:1px solid rgba(245,158,11,0.2);">
+            <i [class]="'bi '+w.icon" style="color:var(--amber);font-size:1rem;"></i>
+          </div>
+          <div>
+            <h4 style="font-weight:700;font-size:0.95rem;color:var(--text);margin-bottom:0.3rem;">{{w.title}}</h4>
+            <p style="color:var(--text-muted);font-size:0.85rem;line-height:1.65;">{{w.desc}}</p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ── LIVE DEMO MOCKUP ── -->
+  <section class="py-20 px-6">
+    <div class="max-w-5xl mx-auto flex flex-col lg:flex-row items-center gap-14">
+      <div class="flex-1">
+        <span class="section-eyebrow">Live Dashboard</span>
+        <h2 class="section-title mt-3 mb-4" style="font-size:2rem;color:var(--text);">
+          Everything at a Glance
+        </h2>
+        <p style="color:var(--text-muted);line-height:1.8;margin-bottom:1.5rem;">
+          Our unified dashboard gives you a bird's-eye view of all your cameras, 
+          incidents, system health, and AI insights — in one beautifully designed interface.
+        </p>
+        <ul class="flex flex-col gap-3">
+          <li *ngFor="let d of dashFeatures" class="flex items-center gap-3 text-sm" style="color:var(--text-muted);">
+            <i class="bi bi-check-circle-fill" style="color:var(--amber);font-size:1rem;"></i> {{d}}
+          </li>
+        </ul>
+        <button (click)="goToPricing()" class="btn-amber mt-7">
+          <i class="bi bi-rocket-takeoff-fill"></i> Get Started Free
+        </button>
+      </div>
+      <!-- Dashboard mockup -->
+      <div class="flex-1 w-full">
+        <div class="glass p-4 rounded-2xl animate-fade-up" style="border-color:rgba(245,158,11,0.15);">
+          <!-- Fake dashboard UI -->
+          <div class="flex items-center justify-between mb-4">
+            <div>
+              <p style="font-weight:700;font-size:0.9rem;color:var(--text);">Live Monitor</p>
+              <p style="font-size:0.72rem;color:var(--amber);">● 4 cameras active</p>
+            </div>
+            <div class="flex gap-2">
+              <div class="w-2 h-2 rounded-full bg-green-400 animate-pulse"></div>
+              <p style="font-size:0.75rem;color:var(--text-muted);">All systems nominal</p>
+            </div>
+          </div>
+          <!-- Camera grid -->
+          <div class="grid grid-cols-2 gap-2 mb-4">
+            <div *ngFor="let cam of fakeCameras"
+                 class="rounded-xl overflow-hidden relative"
+                 style="aspect-ratio:16/9;background:var(--surface-3);border:1px solid var(--border);">
+              <div class="absolute inset-0 flex items-center justify-center flex-col gap-1">
+                <i class="bi bi-camera-video" style="color:var(--text-muted);font-size:1.3rem;"></i>
+                <span style="font-size:0.65rem;color:var(--text-muted);">{{cam}}</span>
+              </div>
+              <div *ngIf="cam === 'Entrance'" class="absolute top-2 right-2">
+                <span style="background:#ef4444;color:#fff;font-size:0.6rem;padding:1px 6px;border-radius:999px;font-weight:700;">ALERT</span>
+              </div>
+              <div class="absolute bottom-2 left-2">
+                <span style="background:rgba(0,0,0,0.6);color:#4ade80;font-size:0.6rem;padding:1px 5px;border-radius:4px;">LIVE</span>
+              </div>
+            </div>
+          </div>
+          <!-- Alerts -->
+          <div style="border-top:1px solid var(--border);padding-top:0.75rem;">
+            <p style="font-size:0.75rem;color:var(--text-muted);margin-bottom:0.5rem;">Recent Alerts</p>
+            <div *ngFor="let a of fakeAlerts" class="flex items-center gap-2 mb-1.5">
+              <div class="w-1.5 h-1.5 rounded-full flex-shrink-0"
+                   [style.background]="a.level === 'high' ? '#ef4444' : '#f59e0b'"></div>
+              <span style="font-size:0.72rem;color:var(--text-muted);flex:1;">{{a.text}}</span>
+              <span style="font-size:0.68rem;color:var(--text-muted);">{{a.time}}</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ── CTA ── -->
+  <section class="py-20 px-6">
+    <div class="max-w-xl mx-auto text-center">
+      <div class="glass p-10 animate-glow">
+        <span class="section-eyebrow mb-3 block">Ready?</span>
+        <h2 class="section-title" style="font-size:1.9rem;color:var(--text);margin-bottom:0.75rem;">
+          Upgrade your surveillance today
+        </h2>
+        <p style="color:var(--text-muted);margin-bottom:1.75rem;font-size:0.95rem;">
+          Start your free trial — no credit card required.
+        </p>
+        <button (click)="goToPricing()" class="btn-amber" style="font-size:1rem;padding:0.8rem 2.5rem;">
+          <i class="bi bi-arrow-right-circle-fill"></i> View Pricing
+        </button>
+      </div>
+    </div>
+  </section>
+
+</div>
+
