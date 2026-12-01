@@ -12,7 +12,7 @@
 > et notifie les clients, construite en **architecture microservices orientée événements**.
 >
 > 🎓 Projet de Fin d'Année (PFA), 4e année Ingénierie Informatique & Gestion, **EHEIM Oujda** (mai 2026).
-> Projet réalisé en équipe (voir [Équipe](#-équipe)).
+> Projet réalisé en équipe (voir [Ma contribution](#-ma-contribution--ziad-el-yazidi)).
 
 ---
 
@@ -155,6 +155,17 @@ StaySafe/
   est la prochaine étape.
 - Le paiement Stripe fonctionne en mode test.
 - Pistes : flux RTSP multi-caméras, stockage des clips dans MinIO, tableau de bord temps réel des incidents.
+
+## 👤 Ma contribution — Ziad EL YAZIDI
+
+- **Architecture** : conception de l'architecture à 9 microservices, avec les services backend principaux sous
+  ASP.NET Core, et de leur communication orientée événements via RabbitMQ.
+- **Administration de la plateforme de souscription** : développement du module d'administration en
+  Spring Boot (`4-admin-service`) : gestion des utilisateurs et des abonnements, propagation des actions par
+  événements.
+- **Frontend** : intégration des interfaces Angular avec les API, via l'API Gateway.
+- **Pipeline IA temps réel** : détection d'incidents YOLOv8 / OpenCV (`6-ai-services`) et diffusion en temps réel
+  des événements avec SignalR.
 
 ## 👥 Équipe
 
